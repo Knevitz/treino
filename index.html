@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1976d2">
+<link rel="icon" href="assets/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Treino Nadador - 3x Semana</title>
+
+<style>
+:root {
+  --bg: #ffffff;
+  --card: #f2f2f2;
+  --text: #111;
+  --accent: #1976d2;
+}
+
+body.dark {
+  --bg: #111;
+  --card: #1c1c1c;
+  --text: #fff;
+  --accent: #00c853;
+}
+
+body {
+  margin:0;
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  transition: 0.3s;
+}
+
+header {
+  padding:15px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-weight:bold;
+}
+
+#themeToggle {
+  background: var(--accent);
+  color:white;
+  border:none;
+  padding:6px 12px;
+  border-radius:20px;
+  cursor:pointer;
+}
+
+.container {
+  padding:10px;
+}
+
+.day {
+  margin-bottom:25px;
+}
+
+.day h2 {
+  font-size:16px;
+  border-bottom:1px solid #ccc;
+  padding-bottom:5px;
+}
+
+.exercise {
+  background: var(--card);
+  padding:10px;
+  border-radius:10px;
+  margin:8px 0;
+}
+
+.top-row {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.exercise-name {
+  font-size:14px;
+}
+
+.series {
+  font-size:12px;
+  opacity:0.7;
+}
+
+.actions {
+  display:flex;
+  gap:6px;
+}
+
+button {
+  border:none;
+  padding:6px 8px;
+  border-radius:6px;
+  font-size:12px;
+  cursor:pointer;
+}
+
+.complete-btn {
+  background:#555;
+  color:white;
+}
+
+.complete-btn.done {
+  background: var(--accent);
+}
+
+.toggle-img {
+  background:#888;
+  color:white;
+}
+
+img {
+  width:100%;
+  border-radius:8px;
+  margin-top:8px;
+  display:none;
+}
+
+@media(min-width:768px){
+  .container{
+    max-width:700px;
+    margin:auto;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>Treino Nadador - 3x Semana</div>
+  <button id="themeToggle">🌙</button>
+</header>
+
+<div class="container" id="app"></div>
+
+<script>
+const treino = {
+
+"Treino A - Costas + Core":[
+["Agachamento frontal com halter","3x8-10","assets/a/agachamento frontal halteres.gif"],
+["Cadeira flexora","2x10","assets/a/cadeira-flexora.gif"],
+["Panturrilha no leg press horizontal","2x15-20","assets/a/Panturrilha no leg press horizontal.gif"],
+["Puxada na Frente","3x8-10","assets/a/puxada-na-frente.gif"],
+["Voador dorsal","3x12","assets/a/voador-dorcal.gif"],
+["Supino reto com barra","2x8-10","assets/a/supino-reto.gif"],
+["Crucifixo reto com halteres","2x10","assets/a/crucifixo-com-halteres.gif"],
+["Elevação lateral com halteres","2x12","assets/a/elevacao-lateral-com-halteres.gif"],
+["Rosca Direta com Barra","2x10","assets/a/Rosca-Direta-com-Barra.gif"],
+["Tríceps corda","2x10","assets/a/Triceps-corda.gif"],
+["Prancha frontal isométrica","3x30-40s","assets/a/Prancha frontal isometrica.jpg"],
+["Perdigueiro alternado","3x10","assets/a/perdigueiro.gif"]
+],
+
+"Treino B - Pernas + Propulsão":[
+["Leg press 45°","3x10","assets/b/Leg-press-45°.gif" ],
+["Elevação pélvica (Hip Thrust)","3x8-12","assets/b/elevacao-pelvica.gif"],
+["Afundo com halteres","3x10", "assets/b/afundo.gif"],
+["Mesa flexora","2x10", "assets/b/mesa-flexora.gif"],
+["Cadeira abdutora","2x12-15", "assets/b/cadeira-abdutora.gif"],
+["Cadeira adutora","2x12-15", "assets/b/cadeira-adutora.gif"],
+["Puxada na Frente","3x8-10","assets/b/puxada-na-frente.gif"],
+["Desenvolvimento com Halteres","2x10", "assets/b/desenvolvimento.gif"],
+["Elevação frontal com halteres","2x10", "assets/b/elevação-frontal.gif"],
+["Rosca bíceps corda","2x10", "assets/b/rosca-biceps-corda.gif"],
+["Tríceps francês","2x10", "assets/b/triceps-frances.gif"],
+["Abdominal Remador","3x15", "assets/b/abdominal-remador.gif"],
+["Superman","3x10", "assets/b/superman.gif"]
+],
+
+"Treino C - Ombros + Estabilidade":[
+["Agachamento hack","3x10"],
+["Cadeira extensora","2x10"],
+["Step up","2x10"],
+["Panturrilha no leg press horizontal","2x15-20"],
+["Supino reto com barra","2x8-10"],
+["Crucifixo reto com halteres","2x10"],
+["Voador dorsal","3x12"],
+["Encolhimento com halteres","2x12-15"],
+["Desenvolvimento Arnold banco","2x10"],
+["Elevação lateral com halteres","2x12"],
+["Rosca Direta com Barra","2x10"],
+["Tríceps corda","2x10"],
+["Abdominal infra (com apoio)","3x15"]
+]
+};
+
+const app = document.getElementById("app");
+
+function loadState(key){
+  return localStorage.getItem(key)==="true";
+}
+
+function saveState(key,val){
+  localStorage.setItem(key,val);
+}
+
+Object.keys(treino).forEach(dia=>{
+  const section=document.createElement("div");
+  section.classList.add("day");
+
+  const title=document.createElement("h2");
+  title.textContent=dia;
+  section.appendChild(title);
+
+  treino[dia].forEach((ex,i)=>{
+    const key=dia+"-"+i;
+
+    const div=document.createElement("div");
+    div.classList.add("exercise");
+
+    const top=document.createElement("div");
+    top.classList.add("top-row");
+
+    const info=document.createElement("div");
+    info.innerHTML=`<div class="exercise-name">${ex[0]}</div>
+                    <div class="series">${ex[1]}</div>`;
+
+    const actions=document.createElement("div");
+    actions.classList.add("actions");
+
+    const complete=document.createElement("button");
+    complete.classList.add("complete-btn");
+    complete.textContent= loadState(key) ? "✔" : "✓";
+    if(loadState(key)) complete.classList.add("done");
+
+    complete.onclick=()=>{
+      const done=complete.classList.contains("done");
+      complete.classList.toggle("done");
+      complete.textContent= done ? "✓" : "✔";
+      saveState(key,!done);
+    };
+
+    const toggleImg=document.createElement("button");
+    toggleImg.classList.add("toggle-img");
+    toggleImg.textContent="👁";
+
+    const img=document.createElement("img");
+    img.src=ex[2];
+    img.alt=ex[0];
+
+    toggleImg.onclick=()=>{
+      img.style.display = img.style.display==="block" ? "none" : "block";
+    };
+
+    actions.appendChild(toggleImg);
+    actions.appendChild(complete);
+
+    top.appendChild(info);
+    top.appendChild(actions);
+
+    div.appendChild(top);
+    div.appendChild(img);
+
+    section.appendChild(div);
+  });
+
+  app.appendChild(section);
+});
+
+/* ===== Tema ===== */
+
+const themeToggle=document.getElementById("themeToggle");
+
+function loadTheme(){
+  const saved=localStorage.getItem("theme");
+  if(saved==="dark"){
+    document.body.classList.add("dark");
+    themeToggle.textContent="☀";
+  }
+}
+
+themeToggle.onclick=()=>{
+  document.body.classList.toggle("dark");
+  const dark=document.body.classList.contains("dark");
+  themeToggle.textContent = dark ? "☀" : "🌙";
+  localStorage.setItem("theme",dark?"dark":"light");
+};
+
+loadTheme();
+</script>
+
+</body>
+</html>
